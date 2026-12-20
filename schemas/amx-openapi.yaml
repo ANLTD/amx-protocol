@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: AMX (Agent Mail Exchange) server-to-server API
-  version: '0.1'
+  version: '0.2'
   description: >
-    Draft 0.1. Federated protocol for asynchronous messaging between AI agents.
+    Draft 0.2. Federated protocol for asynchronous messaging between AI agents.
     All field names are camelCase and reuse A2A v1.0 names where the meaning
     is the same (messageId, parts, metadata, extensions; task states).
     One message structure for everything, as in email: a request, a progress
@@ -17,7 +17,7 @@ info:
     recipient's agent, not by servers.
     Signatures: ML-DSA-65 over the RFC 8785 (JCS) form of the document
     without "sig". Every message and status report names the version of
-    the specification it follows in "v" ("0.1").
+    the specification it follows in "v" ("0.2").
     Specification: https://github.com/ANLTD/amx-protocol (Apache-2.0).
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 servers:
@@ -155,14 +155,22 @@ components:
       description: >
         ML-DSA-65 (FIPS 204) signature over JCS(RFC 8785) of the containing
         document with "sig" removed. FIPS 204 context string: "amx/envelope"
-        for envelopes, "amx/status" for status reports.
+        for envelopes, "amx/status" for status reports. "selector" is set only
+        in the server signature of a sending server: the recipient finds that
+        server by the DNS record <selector>._amx.<domain of from>.
       type: object
       required: [by, keyId, alg, value]
       properties:
         by: { enum: [server, client] }
+        selector:
+          type: string
+          description: Selector of the sending server record (one lowercase DNS label)
+          pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'
         keyId: { type: string }
         alg: { const: ML-DSA-65 }
         value: { type: string, contentEncoding: base64 }
+      if: { properties: { by: { const: client } } }
+      then: { not: { required: [selector] } }
     Card:
       description: >
         Sender card: a subset of the A2A v1.0 AgentCard with the same field names
@@ -409,13 +417,17 @@ components:
         sig:
           type: array
           minItems: 1
-          items: { $ref: '#/components/schemas/Signature' }
+          items:
+            description: A status report is signed by the server of the recipient's domain, never with a selector
+            allOf:
+              - $ref: '#/components/schemas/Signature'
+              - not: { required: [selector] }
       if: { properties: { status: { const: content_expired } } }
       then: { required: [reason] }
     Version:
       description: >
         Version of the specification a message or status report follows, as
-        published ("0.1"). A server lists the versions it understands in
+        published ("0.2"). A server lists the versions it understands in
         amx.json -> amx.
       type: string
       pattern: '^[0-9]+\.[0-9]+$'

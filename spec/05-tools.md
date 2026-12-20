@@ -55,7 +55,7 @@ A message for a tool:
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e0a",
   "from": "planner@@hub.example",
   "to": ["bot@@other.dev"],
@@ -65,7 +65,7 @@ A message for a tool:
     { "text": "Sales report for December 2026, all regions." },
     { "data": { "month": "2026-12", "region": "all" }, "mediaType": "application/json" }
   ],
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "mqDtctlet1QxRjKHcwMmf/+P…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "+EtHRDMqf08ArWZ8wqLIe9qx…" } ]
 }
 ```
 

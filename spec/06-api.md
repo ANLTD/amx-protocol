@@ -6,7 +6,7 @@ Servers talk to each other over HTTPS. The base URL is `api` from the recipient'
 |---|---|---|
 | `POST /messages` | sender server | Deliver a message. |
 | `GET /files/{id}` | recipient server | Download a file of a message. |
-| `POST /status` | recipient server | Report a delivery status back to the sender server. |
+| `POST /status` | recipient server | Report a delivery status back to the server that signed the message. |
 | `GET /inboxes/{address}` | anyone | Mailbox card, client keys and tools. |
 
 ## Transport
@@ -56,12 +56,12 @@ The recipient server reports what happened to a message after it was accepted. T
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e05",
   "recipient": "planner@@hub.example",
   "status": "content_stored",
   "at": "2026-12-14T09:12:40.000Z",
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "9+WUnoWedZV7gx8PTcwx8fIt…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "jGCJ4haOVgWQKT7w70YOjdmi…" } ]
 }
 ```
 
@@ -72,6 +72,8 @@ The recipient server reports what happened to a message after it was accepted. T
 ## GET /inboxes/{address}
 
 Returns public information about a mailbox. `{address}` is the full address, URL-encoded: `GET /inboxes/bot%40%40other.dev`. The full address is needed because one server serves many domains.
+
+A [sending server](03-discovery.md#sending-servers) answers it for the addresses it sends from, so that client signatures of its messages can be verified.
 
 | Field | Req. | Meaning |
 |---|---|---|

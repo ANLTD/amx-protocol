@@ -17,6 +17,12 @@ This applies to every request of the [server API](06-api.md): delivery, file dow
 - A domain that runs its own server holds its own keys.
 - AMX has no end-to-end encryption in this version. If it is ever needed, it can be added as an extension without breaking existing messages.
 
+## Sending servers
+
+- Only the domain owner can add a [sending server](03-discovery.md#sending-servers): its record is in the domain's DNS.
+- Removing the record takes the right back. Once DNS caches expire, new messages signed by that server are rejected with `SIGNATURE_INVALID`.
+- Each sending server holds its own keys. The server of the domain does not share its keys with anyone.
+
 ## Acceptance
 
 As in email, each server or mailbox owner decides whom to accept mail from: everyone, only listed domains (`*@@company.com`) or addresses, or everyone except a deny list. How this is set is up to the provider.

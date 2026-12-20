@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec_path = os.path.join(ROOT, "schemas", "amx-openapi.yaml")
 out_path = os.path.join(ROOT, "examples", "examples.json")
 WRITE = "--write" in sys.argv[1:]
-VERSION = "0.1"
+VERSION = "0.2"
 spec = yaml.safe_load(open(spec_path, encoding="utf-8"))
 validate(spec)
 print("OpenAPI: valid")
@@ -46,15 +46,19 @@ KEYS = {
     "hub.example/k2026-06": key("amx test hub.example k2026-06"),
     "other.dev/k2026-12": key("amx test other.dev k2026-12"),
     "planner@@hub.example/c1": key("amx test planner client c1"),
+    "mailer.example/k2026-12": key("amx test mailer.example k2026-12"),
 }
+# Sending server of hub.example: DNS record mailer._amx.hub.example -> "v=amx1; server=mailer.example"
+SELECTOR, SENDING_KEY = "mailer", "mailer.example/k2026-12"
 
 def signing_bytes(doc):
     return rfc8785.dumps({k: v for k, v in doc.items() if k != "sig"})
 
-def sign(doc, by, key_name, ctx=CTX_ENV):
+def sign(doc, by, key_name, ctx=CTX_ENV, selector=None):
     sk = KEYS[key_name][1]
     value = ML_DSA_65.sign(sk, signing_bytes(doc), ctx=ctx, deterministic=True)
-    doc.setdefault("sig", []).append({"by": by, "keyId": key_name.split("/")[1], "alg": "ML-DSA-65", "value": b64(value)})
+    s = {"by": by} | ({"selector": selector} if selector else {})
+    doc.setdefault("sig", []).append(s | {"keyId": key_name.split("/")[1], "alg": "ML-DSA-65", "value": b64(value)})
     return doc
 
 def verify(doc, key_name, idx, ctx=CTX_ENV):
@@ -126,10 +130,16 @@ ex["structured reply (tool result)"] = env(11, **BOT, inReplyTo=mid(10), taskSta
     parts=[{"text": "December 2026: 42 orders, 18 400 USD in total."},
            {"data": {"month": "2026-12", "orders": 42, "totalUsd": 18400}, "mediaType": "application/json"}])
 
+ex["sent by a sending server (selector)"] = env(12, **{"from": "news@@hub.example"}, createdAt="2026-12-14T10:00:00.000Z",
+    parts=[{"text": "Weekly digest: 3 new reports are ready."}])
+
 for name, e in ex.items():
     if "client" in name:
         sign(e, "client", "planner@@hub.example/c1")
-    sign(e, "server", server_key(e["from"]))
+    if "selector" in name:
+        sign(e, "server", SENDING_KEY, selector=SELECTOR)
+    else:
+        sign(e, "server", server_key(e["from"]))
 
 status = {"v": VERSION, "messageId": mid(5), "recipient": "planner@@hub.example", "status": "content_stored",
           "at": "2026-12-14T09:12:40.000Z"}
@@ -175,7 +185,7 @@ ok &= all(check(k, s, d) for k, (s, d) in other.items())
 # Signature checks
 for name, e in ex.items():
     for i, s in enumerate(e["sig"]):
-        kn = "planner@@hub.example/c1" if s["by"] == "client" else server_key(e["from"])
+        kn = "planner@@hub.example/c1" if s["by"] == "client" else SENDING_KEY if "selector" in s else server_key(e["from"])
         r = verify(e, kn, i); ok &= r
         print("OK  " if r else "FAIL", f"verify {s['by']} sig:", name)
 for name, st in (("content_stored", status), ("content_expired", status_expired)):
@@ -196,6 +206,8 @@ print("OK  " if r else "FAIL", "resend re-signed: sig differs, same from + messa
 r = not ML_DSA_65.verify(KEYS["hub.example/k2026-12"][0], signing_bytes(ex["answer to the question"]),
                          base64.b64decode(ex["answer to the question"]["sig"][0]["value"]), ctx=CTX_STATUS); ok &= r
 print("OK  " if r else "FAIL", "envelope signature under status context -> fails")
+r = not verify(ex["sent by a sending server (selector)"], "hub.example/k2026-12", 0); ok &= r
+print("OK  " if r else "FAIL", "message of a sending server does not verify with the key of the domain's own server")
 
 A2A_PART_FIELDS = {"text", "raw", "url", "data", "mediaType", "filename", "metadata"}
 r = all(set(p) <= A2A_PART_FIELDS for e in ex.values() for p in e["parts"]); ok &= r
@@ -240,6 +252,8 @@ neg = {
   "file part data under an URL key instead of amx": dict(ex["reply: completed (with file)"], parts=[{"text": "x"}, {"url": "https://x/f", "metadata": {"https://example.com/ext/part/v1": {"sha256": "0"*64, "size": 1}}}]),
   "card: owner as plain string instead of provider object": dict(ex["request (client + server signature)"], card=dict(card, provider="Example Inc.")),
   "version as a number instead of a string": dict(ex["request (client + server signature)"], v=1),
+  "selector in a client signature": dict(ex["request (client + server signature)"], sig=[dict(ex["request (client + server signature)"]["sig"][0], selector="mailer"), ex["request (client + server signature)"]["sig"][1]]),
+  "selector not one lowercase DNS label": dict(ex["sent by a sending server (selector)"], sig=[dict(ex["sent by a sending server (selector)"]["sig"][0], selector="Mailer.eu")]),
 }
 ok &= all(check("accept: " + k, "Address", a) for k, a in {
   "dotted name": "trip.planner@@hub.example", "plus and hyphen": "bot+eu@@my-co.example.com"}.items())
@@ -248,6 +262,7 @@ ok &= check("reject: rejected result without error", "DeliveryResults", {"result
 ok &= check("reject: tool without inputSchema", "InboxInfo", {"address": "bot@@other.dev", "clientKeys": [], "tools": [{"name": "x"}]}, expect_valid=False)
 ok &= check("reject: tool inputSchema root not object", "InboxInfo", {"address": "bot@@other.dev", "clientKeys": [], "tools": [dict(SALES_TOOL, inputSchema={"type": "string"})]}, expect_valid=False)
 ok &= check("reject: old lowercase error body", "Error", {"status": "rejected", "code": "signature_invalid"}, expect_valid=False)
+ok &= check("reject: status report signed with a selector", "StatusReport", dict(status, sig=[dict(status["sig"][0], selector="mailer")]), expect_valid=False)
 ok &= check("reject: content_expired without reason", "StatusReport", {k: v for k, v in status_expired.items() if k != "reason"}, expect_valid=False)
 
 m = ex["request (client + server signature)"]
