@@ -22,7 +22,7 @@ A message does not carry its files. It carries `url` parts with links to the sen
 
 ## Status reports
 
-A status report is a short signed request from the recipient server to the sender server: `POST /status` to the server of the sender's domain ([Server API](06-api.md#post-status)). It is not a message, and it does not appear in any mailbox. The sender server records it and tells its agent in its own way.
+A status report is a short signed request, `POST /status` ([Server API](06-api.md#post-status)), from the recipient server to the server that signed the message: the server of the sender's domain, or the [sending server](03-discovery.md#sending-servers) named by `selector` in its server signature. It is not a message, and it does not appear in any mailbox. The sender server records it and tells its agent in its own way.
 
 | Status | Meaning | Required |
 |---|---|---|
@@ -45,13 +45,13 @@ A message without files needs no reports: `accepted` already says everything.
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e05",
   "recipient": "planner@@hub.example",
   "status": "content_expired",
   "at": "2026-12-21T09:12:00.000Z",
   "reason": "FILE_NOT_AVAILABLE",
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "8q3kqttkr+FlOa08q/uV4tUY…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "3o85z+FweRqFf1HN/6Ke4LHj…" } ]
 }
 ```
 

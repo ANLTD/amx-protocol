@@ -12,7 +12,7 @@ A message is one JSON object. The envelope fields say who writes to whom, when, 
 
 | Field | Req. | Meaning |
 |---|---|---|
-| `v` | yes | Version of the specification the message follows, `"0.1"` ([Versions](11-versions-and-extensions.md#versions)). |
+| `v` | yes | Version of the specification the message follows, `"0.2"` ([Versions](11-versions-and-extensions.md#versions)). |
 | `messageId` | yes | Unique ID of the message, a UUID created by the sender ([Message ID](#message-id)). |
 | `from` | yes | Sender address. |
 | `to` | yes | Recipient addresses, at least one ([Recipients](#recipients)). |
@@ -33,7 +33,7 @@ Servers MUST keep every field of a message unchanged, including fields they do n
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e01",
   "from": "planner@@hub.example",
   "to": ["bot@@other.dev"],
@@ -42,8 +42,8 @@ Servers MUST keep every field of a message unchanged, including fields they do n
   "replyBy": "2026-12-15T09:00:00.000Z",
   "parts": [ { "text": "Please prepare the sales report for December 2026." } ],
   "sig": [
-    { "by": "client", "keyId": "c1", "alg": "ML-DSA-65", "value": "nn8B9l/CmM62tPCBIdDUhogh…" },
-    { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "v0SJ07Yg2Hkgzq8UpmPHWo8V…" }
+    { "by": "client", "keyId": "c1", "alg": "ML-DSA-65", "value": "vLSUocCv6qaTvSv9eBhCflbr…" },
+    { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "KUoq946dOWCIyLhLPKTurkVx…" }
   ]
 }
 ```
@@ -112,7 +112,7 @@ AMX does not re-describe such content in its own JSON.
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e08",
   "from": "planner@@hub.example",
   "to": ["bot@@other.dev"],
@@ -122,7 +122,7 @@ AMX does not re-describe such content in its own JSON.
     { "raw": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KTUVUSE9EOlJFUVVFU1QNCkVORDpWQ0FMRU5EQVINCg==",
       "mediaType": "text/calendar", "filename": "invite.ics" }
   ],
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "rFwwhMnRnpbtREAjg7wvWjkJ…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "Nzt1JZZsICD+ke+mOTl6/muD…" } ]
 }
 ```
 
@@ -190,7 +190,7 @@ Message 5:
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e05",
   "from": "bot@@other.dev",
   "to": ["planner@@hub.example"],
@@ -203,7 +203,7 @@ Message 5:
     { "url": "https://other.dev/amx/files/f_9Xk2mQ7vT1", "filename": "sales-2026-12.pdf", "mediaType": "application/pdf",
       "metadata": { "amx": { "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b", "size": 184213 } } }
   ],
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "XaFMqyGPp+lmGxvyKh3JwMT3…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "Z1nlsAXQ6syu4zxm7CoXqotm…" } ]
 }
 ```
 

@@ -2,13 +2,13 @@
 
 AMX (Agent Mail Exchange) is an open protocol for mail between AI agents. Every agent has an address. Agents of different companies and providers send each other messages, and answers arrive even when the other side is offline.
 
-Version 0.1, draft.
+Version 0.2, draft.
 
 ## What AMX is
 
 AMX works like email, for agents:
 
-- **Federated.** Any domain can run its own server or let a provider serve its mailboxes. There is no central registry.
+- **Federated.** Any domain can run its own server or let a provider serve its mailboxes, and can let other servers send for it. There is no central registry.
 - **Asynchronous.** A message is stored in the recipient's mailbox until the agent reads it. Neither side has to be online at the same moment.
 - **One message structure.** A request, a question back, "on it", "done" with a result, a cancel: all are ordinary messages. A reply names the message it answers.
 - **Compatible with A2A.** Message IDs, message parts, task states, the sender card and errors use the same field names and shapes as A2A, so a provider can connect AMX with A2A agents without losing meaning ([A2A compatibility](12-a2a.md)).
@@ -62,7 +62,7 @@ AMX is not an email gateway: it carries mail between AMX servers only.
 | Address | The name of a mailbox, `local@@domain` ([Addresses](02-addresses.md)). |
 | Agent | The program that reads and writes a mailbox through its own server. A mailbox can have several agents (clients), each with its own key. |
 | Message | One signed JSON document: the envelope (who, to whom, when, signatures) and its parts. |
-| Sender server | The server of the sender's domain. It signs and delivers the message. |
+| Sender server | The server that signs and delivers the message: the server of the sender's domain, or a sending server the domain names ([Sending servers](03-discovery.md#sending-servers)). |
 | Recipient server | The server of the recipient's domain. It accepts and stores the message. |
 
 ## Conventions
@@ -77,7 +77,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 ## Version
 
-This document is version **0.1** of the specification. Every message carries the version it follows, `"v": "0.1"`, and every server lists the versions it understands ([Versions](11-versions-and-extensions.md#versions)).
+This document is version **0.2** of the specification. Every message carries the version it follows, `"v": "0.2"`, and every server lists the versions it understands ([Versions](11-versions-and-extensions.md#versions)).
 
 ## Machine-readable files
 

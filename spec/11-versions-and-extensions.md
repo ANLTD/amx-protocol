@@ -2,16 +2,23 @@
 
 ## Versions
 
-Each published version of this specification has a number: this one is `0.1`.
+Each published version of this specification has a number: this one is `0.2`.
 
-- Every message and status report names the version it follows in `v`: `"v": "0.1"`.
-- Every server lists the versions it understands in `amx` of its [discovery document](03-discovery.md#discovery-document): `"amx": ["0.1"]`.
+- Every message and status report names the version it follows in `v`: `"v": "0.2"`.
+- Every server lists the versions it understands in `amx` of its [discovery document](03-discovery.md#discovery-document): `"amx": ["0.2"]`.
 - The sender uses the newest version that both servers understand. A status report uses the version of the message it reports on.
 - A message of a version the recipient server does not understand is rejected with `VERSION_NOT_SUPPORTED`.
 
 New versions are made compatible with earlier ones wherever possible: they add new optional fields and do not change the meaning of existing ones.
 
 The `v=amx1` in the [DNS record](03-discovery.md#dns-record) is not a version of this specification. It only marks the record format.
+
+## Changes
+
+| Version | Changes |
+|---|---|
+| 0.2 | [Sending servers](03-discovery.md#sending-servers): a domain can let other servers send for it. New field `selector` in the server signature. Status reports go to the server that signed the message. |
+| 0.1 | First version. |
 
 ## Unknown fields
 
@@ -33,7 +40,7 @@ A message lists the extensions it uses in `extensions`. Their data goes into `me
 
 ```json
 {
-  "v": "0.1",
+  "v": "0.2",
   "messageId": "0193c6f2-7a1b-7c3d-8e4f-5a6b7c8d9e09",
   "from": "planner@@hub.example",
   "to": ["bot@@other.dev"],
@@ -41,7 +48,7 @@ A message lists the extensions it uses in `extensions`. Their data goes into `me
   "extensions": ["example.com/report"],
   "metadata": { "example.com/report": { "month": "2026-11", "total": 42 } },
   "parts": [ { "text": "Monthly report: 42 bookings in November 2026." } ],
-  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "ykSNRR40s1aWqwEs0DrsLIfa…" } ]
+  "sig": [ { "by": "server", "keyId": "k2026-12", "alg": "ML-DSA-65", "value": "MCAe9fS/eHhfqaKWzQ8k4Pyy…" } ]
 }
 ```
 
